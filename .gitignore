@@ -46,3 +46,9 @@ out/
 _site/
 *.css
 !petclinic.css
+
+### IA ###
+
+
+COMPANY_PROJECT_WORKFLOW/
+AGENTS.md
