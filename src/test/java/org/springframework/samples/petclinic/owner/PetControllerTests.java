@@ -31,7 +31,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -89,6 +91,30 @@ class PetControllerTests {
 			.andExpect(status().isOk())
 			.andExpect(view().name("pets/createOrUpdatePetForm"))
 			.andExpect(model().attributeExists("pet"));
+	}
+
+	@Test
+	void initCreationFormSortsPetTypesCaseInsensitively() throws Exception {
+		PetType zebra = new PetType();
+		zebra.setName("Zebra");
+		PetType alpha = new PetType();
+		alpha.setName("alpha");
+		PetType beta = new PetType();
+		beta.setName("Beta");
+		given(this.types.findPetTypes()).willReturn(List.of(zebra, alpha, beta));
+
+		String content = mockMvc.perform(get("/owners/{ownerId}/pets/new", TEST_OWNER_ID))
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		List<String> renderedTypes = Pattern.compile("<option[^>]*>([^<]*)</option>")
+			.matcher(content)
+			.results()
+			.map(result -> result.group(1))
+			.toList();
+
+		assertThat(renderedTypes).containsExactly("alpha", "Beta", "Zebra");
 	}
 
 	@Test
