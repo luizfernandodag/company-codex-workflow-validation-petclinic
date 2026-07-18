@@ -37,6 +37,8 @@
     Owner</a>
   <a th:href="@{__${owner.id}__/pets/new}" class="btn btn-primary" th:text="#{addNewPet}">Add
     New Pet</a>
+  <a th:if="${lastName != null}" th:href="@{/owners(lastName=${lastName},page=${page})}" class="btn btn-default"
+    th:text="#{findOwners}">Find Owners</a>
 
   <br />
   <br />
